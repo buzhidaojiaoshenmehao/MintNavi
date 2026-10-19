@@ -1,0 +1,61 @@
+plugins { id 'com.android.application' }
+def amapLocal = new Properties()
+def amapConfigFile = rootProject.file('amap.local.properties')
+if (amapConfigFile.exists()) amapConfigFile.withInputStream { amapLocal.load(it) }
+def amapKey = providers.environmentVariable('AMAP_ANDROID_KEY').getOrElse(amapLocal.getProperty('AMAP_ANDROID_KEY', ''))
+def debugSigning = new Properties()
+def debugSigningFile = rootProject.file('signing.local.properties')
+if (debugSigningFile.exists()) {
+    debugSigningFile.withInputStream { debugSigning.load(it) }
+    ['storeFile', 'storePassword', 'keyAlias', 'keyPassword'].each { name ->
+        if (!debugSigning.getProperty(name)?.trim()) {
+            throw new GradleException("signing.local.properties 缺少配置项：${name}")
+        }
+    }
+    if (!rootProject.file(debugSigning.getProperty('storeFile')).isFile()) {
+        throw new GradleException('signing.local.properties 指定的签名文件不存在')
+    }
+}
+android {
+    namespace 'com.usernav.amapdemo'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'com.usernav.amapdemo'
+        minSdk 23
+        targetSdk 34
+        versionCode 13
+        versionName '0.9.1'
+        testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
+        manifestPlaceholders = [AMAP_ANDROID_KEY: amapKey]
+        buildConfigField 'String', 'AMAP_KEY', '"' + amapKey.replace('\\', '\\\\').replace('"', '\\"') + '"'
+        ndk { abiFilters 'arm64-v8a', 'armeabi-v7a' }
+    }
+    buildFeatures { buildConfig true }
+    signingConfigs {
+        if (debugSigningFile.exists()) {
+            sharedDebug {
+                storeFile rootProject.file(debugSigning.getProperty('storeFile'))
+                storePassword debugSigning.getProperty('storePassword')
+                keyAlias debugSigning.getProperty('keyAlias')
+                keyPassword debugSigning.getProperty('keyPassword')
+            }
+        }
+    }
+    buildTypes {
+        debug {
+            if (debugSigningFile.exists()) signingConfig signingConfigs.sharedDebug
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+}
+dependencies {
+    implementation files('libs/page-framework-0.1.0.aar')
+    implementation 'com.amap.api:navi-3dmap-location-search:11.3.100_3dmap11.3.100_loc11.3.000_sea9.8.1'
+    androidTestCompileOnly files(
+        "${android.sdkDirectory}/platforms/android-${android.compileSdk}/optional/android.test.base.jar",
+        "${android.sdkDirectory}/platforms/android-${android.compileSdk}/optional/android.test.runner.jar")
+    androidTestImplementation 'androidx.test:runner:1.4.0'
+}

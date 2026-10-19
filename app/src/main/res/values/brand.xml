@@ -1,0 +1,6 @@
+<resources>
+    <color name="brand_mint">#00C985</color>
+    <style name="StartupTheme" parent="AppTheme">
+        <item name="android:windowBackground">#FFFFFF</item>
+    </style>
+</resources>

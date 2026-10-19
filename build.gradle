@@ -1,0 +1,26 @@
+plugins {
+    id 'com.android.application' version '8.0.2' apply false
+}
+
+allprojects {
+    if (tasks.findByName('prepareKotlinBuildScriptModel') == null) {
+        tasks.register('prepareKotlinBuildScriptModel') {}
+    }
+}
+
+tasks.register('exportDebugApk', Copy) {
+    dependsOn ':app:assembleDebug'
+    from layout.projectDirectory.file('app/build/outputs/apk/debug/app-debug.apk')
+    into layout.projectDirectory.dir('dist')
+    rename { 'amap-demo-debug.apk' }
+    doLast {
+        def apk = file('dist/amap-demo-debug.apk')
+        def digest = java.security.MessageDigest.getInstance('SHA-256')
+        apk.withInputStream { input ->
+            byte[] buffer = new byte[8192]
+            int count
+            while ((count = input.read(buffer)) != -1) digest.update(buffer, 0, count)
+        }
+        file('dist/amap-demo-debug.sha256').text = digest.digest().encodeHex().toString() + '  amap-demo-debug.apk\n'
+    }
+}

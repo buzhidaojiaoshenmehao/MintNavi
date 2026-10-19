@@ -1,0 +1,8 @@
+<resources>
+    <style name="StartupTheme" parent="AppTheme">
+        <item name="android:windowBackground">#FFFFFF</item>
+        <item name="android:windowSplashScreenBackground">#FFFFFF</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>
+        <item name="android:windowSplashScreenIconBackgroundColor">@color/brand_mint</item>
+    </style>
+</resources>
